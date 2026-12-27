@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ipon Tracker 2027</title>
+<meta name="claude:search" content="A colorful savings challenge app for 2027. Pick the 1 to 365 peso challenge or a fixed 20, 50 or 100 peso daily plan, tap days as you save, and mark monthly bank deposits.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#fff7fb;--card:#fff;--ink:#2a1845;--soft:#6d5f86;--line:#eadcf2;--c:#0f8a70;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1230;--card:#281b45;--ink:#f6efff;--soft:#c3b4dd;--line:#453366;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1230;--card:#281b45;--ink:#f6efff;--soft:#c3b4dd;--line:#453366;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px Nunito,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1,h2,.big{font-family:"Baloo 2",system-ui,sans-serif;margin:0}
+h1{font-size:1.9rem}p{margin:4px 0;color:var(--soft)}
+button{font:700 1rem Nunito,system-ui,sans-serif;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;cursor:pointer;min-height:42px}
+button:focus-visible{outline:3px solid #f5a300;outline-offset:2px}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.plans button{border-color:var(--p);padding:6px 2px;line-height:1.2}
+.plans button[aria-pressed=true]{background:var(--p);color:#fff}
+.jar{background:var(--c);color:#fff;border-radius:28px 28px 44px 44px;padding:18px;text-align:center}
+.big{font-size:2.8rem;line-height:1.1}
+.bar{height:16px;background:#0004;border-radius:9px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:#ffd43b;transition:width .3s}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px}
+.nav button{width:48px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.days b{text-align:center;font-size:.75rem;color:var(--soft)}
+.days button{padding:3px 0;min-height:50px;line-height:1.15}
+.days small{display:block;font-size:.66rem;color:var(--soft)}
+.days button.on{background:var(--c);border-color:var(--c);color:#fff}
+.days button.on small{color:#fff}
+.dep{background:var(--card);border:2px dashed var(--c);border-radius:16px;padding:12px;margin-top:14px}
+.dep button{width:100%;margin-top:8px}
+.dep button[aria-pressed=true]{background:#ffd43b;border-color:#ffd43b;color:#2a1845}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 0}
+.tabs button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.wrap{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:.85rem}
+th,td{border:1px solid var(--line);padding:6px 4px;text-align:right}
+th{background:var(--c);color:#fff}td:first-child{text-align:left}
+td input[type=number]{width:74px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px}
+td input[type=checkbox]{width:22px;height:22px}
+#export{width:100%;margin:10px 0}
+[hidden]{display:none!important}
+.stick{display:flex;justify-content:center;gap:28px;margin:12px 0;color:var(--c)}
+.stick svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#quote{width:100%;margin-top:4px;padding:12px;background:#fff0a8;border-color:#f5c400;color:#2a1845;font-family:"Baloo 2",system-ui,sans-serif;font-size:1.1rem}
+.actions{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:16px 0 8px}
+#save{background:var(--c);border-color:var(--c);color:#fff}
+.remind{display:block;text-align:center;padding:10px;margin-top:8px;border:2px solid var(--c);border-radius:12px;color:inherit;font-weight:700;text-decoration:none}
+</style></head><body><main>
+<h1>Ipon Tracker 2027</h1>
+<p>Tap a day when you’ve set the money aside.</p>
+<div class="stick" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 17V7h3a3 3 0 010 6h-3M8 9h9M8 11h9"/></svg><svg viewBox="0 0 24 24"><path d="M12 21v-9M12 13C7 13 5 10 5 6c5 0 7 3 7 7zm0-2c0-5 3-7 7-7 0 4-2 7-7 7zM7 21h10"/></svg><svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6zM6 12v6M12 12v6M18 12v6M3 21h18"/></svg><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9zM2 9h20"/></svg></div>
+<button id="quote" title="Show another quote"></button>
+<div class="plans" id="plans"></div>
+<section class="jar" aria-live="polite">
+<div>Saved so far</div><div class="big" id="saved"></div>
+<div class="bar"><i id="fill"></i></div><div id="sub"></div>
+</section>
+<div class="tabs"><button id="tabD">Daily</button><button id="tabM">Monthly</button></div>
+<section id="daily">
+<div class="nav"><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div>
+<div class="days" id="days"></div>
+<div class="dep"><div id="mtext"></div><button id="deposit"></button></div>
+</section>
+<section id="monthly" hidden>
+<div class="wrap"><table><thead><tr><th>Month</th><th>Target</th><th>Set aside</th><th>Actual deposit</th><th>✓</th></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div>
+<button id="export" hidden>Download for Excel (CSV)</button>
+</section>
+<div class="actions"><button id="save">Save</button><button id="reset">Reset</button></div>
+<a class="remind" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Mag-ipon+na!&amp;details=Itabi+ang+ipon+today+at+i-tick+sa+Ipon+Tracker.&amp;dates=20270101T190000/20270101T191000&amp;ctz=Asia/Manila&amp;recur=RRULE:FREQ%3DDAILY%3BCOUNT%3D365">Set 7 PM daily reminder</a>
+<p id="status" role="status"></p>
+<p id="note">Your progress is saved only in this browser, on this device.</p>
+</main>
+<script>
+const PLANS=[{id:'up',label:'₱1–365',amt:0,c:'#0f8a70'},{id:'p20',label:'₱20',amt:20,c:'#d9620a'},{id:'p50',label:'₱50',amt:50,c:'#d12f55'},{id:'p100',label:'₱100',amt:100,c:'#7440c4'}];
+const $=id=>document.getElementById(id), P=n=>'₱'+n.toLocaleString('en-PH');
+let data={plan:'up',days:{},dep:{},actual:{}, prev:{}}, tab='D', csv='', file='';
+try{data={...data,...JSON.parse(localStorage.getItem('ipon2027'))}}catch(e){}
+let m=new Date().getFullYear()===2027?new Date().getMonth():0;
+const save=()=>{try{localStorage.setItem('ipon2027',JSON.stringify(data))}catch(e){$('note').textContent='This browser can’t save your progress, so it will reset when you close the page.'}};
+const doy=d=>Math.round((Date.UTC(2027,d.getMonth(),d.getDate())-Date.UTC(2027,0,1))/864e5)+1;
+const monthDays=i=>Array.from({length:new Date(2027,i+1,0).getDate()},(_,d)=>doy(new Date(2027,i,d+1)));
+const full=(done,i)=>monthDays(i).every(n=>done[n]);
+function setMonth(done,k,i,on){
+ const all=monthDays(i);
+ if(on){if(full(done,i))return;data.prev[k]=all.filter(n=>done[n]);all.forEach(n=>done[n]=1)}
+ else{all.forEach(n=>delete done[n]);(data.prev[k]||[]).forEach(n=>done[n]=1);delete data.prev[k]}
+}
+for(const k in data.dep){const [id,i]=k.split('-');if(data.dep[k])setMonth(data.days[id]||(data.days[id]={}),k,+i,true)}
+data.dep={};
+function render(){
+ const plan=PLANS.find(p=>p.id===data.plan)||PLANS[0], val=n=>plan.amt||n;
+ const done=data.days[plan.id]||(data.days[plan.id]={});
+ document.documentElement.style.setProperty('--c',plan.c);
+ $('plans').replaceChildren(...PLANS.map(p=>{const b=document.createElement('button');b.textContent=p.label;b.style.setProperty('--p',p.c);b.setAttribute('aria-pressed',p===plan);b.onclick=()=>{data.plan=p.id;save();render()};return b}));
+ const total=plan.amt?plan.amt*365:66795;
+ const keys=Object.keys(done).map(Number), saved=keys.reduce((s,n)=>s+val(n),0);
+ $('saved').textContent=P(saved);
+ $('fill').style.width=saved/total*100+'%';
+ $('sub').textContent=`${keys.length} of 365 days. ${P(total-saved)} left to reach ${P(total)}.`;
+ const first=new Date(2027,m,1), len=new Date(2027,m+1,0).getDate();
+ $('month').textContent=first.toLocaleString('en',{month:'long'});
+ $('prev').disabled=m===0;$('next').disabled=m===11;
+ const cells=['S','M','T','W','T','F','S'].map(t=>{const b=document.createElement('b');b.textContent=t;return b});
+ for(let i=0;i<first.getDay();i++)cells.push(document.createElement('span'));
+ let target=0,got=0;
+ for(let d=1;d<=len;d++){
+  const n=doy(new Date(2027,m,d)), b=document.createElement('button');
+  target+=val(n);if(done[n])got+=val(n);
+  b.className=done[n]?'on':'';b.setAttribute('aria-pressed',!!done[n]);
+  b.innerHTML=`${d}<small>${done[n]?'✓ ':''}₱${val(n)}</small>`;
+  b.onclick=()=>{done[n]?delete done[n]:done[n]=1;delete data.prev[plan.id+'-'+m];save();render()};
+  cells.push(b);
+ }
+ $('days').replaceChildren(...cells);
+ const k=plan.id+'-'+m;
+ $('mtext').textContent=`This month: ${P(got)} set aside of ${P(target)}.`;
+ const paid=full(done,m);
+ $('deposit').textContent=paid?'✓ Deposited to the bank':'Mark this month as deposited';
+ $('deposit').setAttribute('aria-pressed',paid);
+ $('deposit').onclick=()=>{setMonth(done,k,m,!paid);save();render()};
+ monthly(plan,val,done);
+}
+function monthly(plan,val,done){
+ const rows=[['Month','Target','Set aside','Actual deposit','Deposited']], sum=[0,0,0];
+ $('rows').replaceChildren(...Array.from({length:12},(_,i)=>{
+  const k=plan.id+'-'+i, len=new Date(2027,i+1,0).getDate(), name=new Date(2027,i,1).toLocaleString('en',{month:'short'});
+  let t=0,g=0;for(let d=1;d<=len;d++){const n=doy(new Date(2027,i,d));t+=val(n);if(done[n])g+=val(n)}
+  const a=data.actual[k]??'';sum[0]+=t;sum[1]+=g;sum[2]+=Number(a);
+  rows.push([name+' 2027',t,g,a,full(done,i)?'Yes':'No']);
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${name}</td><td>${P(t)}</td><td>${P(g)}</td><td><input type="number" min="0" inputmode="numeric" aria-label="${name} actual deposit"></td><td><input type="checkbox" aria-label="${name} deposited"></td>`;
+  const [amt,box]=tr.querySelectorAll('input');
+  amt.value=a;box.checked=full(done,i);
+  amt.onchange=()=>{data.actual[k]=amt.value===''?'':Math.max(0,Number(amt.value));if(data.actual[k]!==''&&data.actual[k]>=t)setMonth(done,k,i,true);save();render()};
+  box.onchange=()=>{setMonth(done,k,i,box.checked);save();render()};
+  return tr}));
+ $('foot').innerHTML=`<tr><td><b>Total</b></td><td>${P(sum[0])}</td><td>${P(sum[1])}</td><td>${P(sum[2])}</td><td></td></tr>`;
+ csv='\ufeff'+rows.map(r=>r.join(',')).join('\r\n');file=`ipon-monthly-${plan.id}.csv`;
+}
+function show(t){tab=t;$('daily').hidden=t!=='D';$('monthly').hidden=t!=='M';$('tabD').setAttribute('aria-pressed',t==='D');$('tabM').setAttribute('aria-pressed',t==='M')}
+const QUOTES=['“Kailan ka mag-aasawa?” Next question, iha. Kailan ka yayaman?','Ang milk tea, nauubos. Ang ipon, pwedeng lumago.','Hindi masamang maging maarte, basta may pondo ka.','Add to cart ka nang add to cart. Add to savings naman, anak.','Pangarap mong maging rich tita? Umpisahan sa piso, darling.','Ang tunay na glow up, ’yung bank balance.','Seen mo ang sale, pero seen-zone mo ang alkansya? Ay, mali ’yan.','Yaman muna bago yabang, mga inaanak.'];
+let q=new Date().getDate()%QUOTES.length;
+const quote=()=>$('quote').textContent=QUOTES[q];
+$('quote').onclick=()=>{q=(q+1)%QUOTES.length;quote()};quote();
+let armed=0;
+const disarm=()=>{clearTimeout(armed);armed=0;$('reset').textContent='Reset'};
+$('save').onclick=()=>{disarm();try{localStorage.setItem('ipon2027',JSON.stringify(data));$('status').textContent='✓ Na-save na! Good job sa ipon mo.'}catch(e){$('status').textContent='Hindi na-save. Hindi pinapayagan ng browser na ito ang pag-save.'}};
+$('reset').onclick=()=>{
+ if(!armed){$('reset').textContent='Sure ka?';$('status').textContent='Tap Reset again to erase all your records in all plans.';armed=setTimeout(()=>{disarm();$('status').textContent=''},5000);return}
+ disarm();data={plan:data.plan,days:{},dep:{},actual:{},prev:{}};save();render();$('status').textContent='Na-reset na. Fresh start!';
+};
+$('tabD').onclick=()=>show('D');$('tabM').onclick=()=>show('M');show('D');
+(async()=>{const dl=await window.claude?.use('downloads');if(!dl)return;const b=$('export');b.hidden=false;
+ b.onclick=async()=>{try{await dl.save({filename:file,data:csv})}catch(e){$('note').textContent='The file wasn’t saved. Tap the download button to try again.'}}})();
+$('prev').onclick=()=>{m--;render()};$('next').onclick=()=>{m++;render()};
+render();
+</script></body></html>
